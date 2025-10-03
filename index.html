@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Fluxo de processos - Gestão Inteligente de atividades</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="logo">
+        <span class="logo-icon" aria-label="FlowPro Logo">
+          <svg width="44" height="44" viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg" style="border:none; outline:none; display: block;">
+            <rect x="2" y="22" width="8" height="14" rx="3" fill="#3b82f6"/>
+            <rect x="14" y="12" width="8" height="24" rx="3" fill="#06b6d4"/>
+            <rect x="26" y="2" width="8" height="34" rx="3" fill="#8b5cf6"/>
+          </svg>
+        </span>
+        <div class="logo-text">
+          <h1>Fluxo de processos</h1>
+          <span class="logo-subtitle">Gestão Inteligente de atividades</span>
+        </div>
+      </div>
+      <nav class="header-actions">
+        <button class="btn btn-secondary" id="themeToggleBtn">🌙 Modo Escuro</button>
+        <button class="btn btn-secondary" id="shareBtn">Compartilhar</button>
+        <button class="btn btn-paste" id="pasteMacroprocessBtn" style="display: none;">📋 Colar Macroprocesso</button>
+        <button class="btn btn-primary" id="reportsBtn">📊 Relatórios</button>
+        <button class="btn btn-primary" id="chartsBtn">📈 Gráficos</button>
+        <button class="btn btn-primary" id="newMacroprocessBtn">➕ Novo Macroprocesso</button>
+      </nav>
+    </header>
+
+    <div class="tabs">
+      <button class="tab active" data-company="obraprime">Obra Prima</button>
+      <button class="tab" data-company="qualis">Qualis</button>
+    </div>
+
+    <div class="macroprocess-grid" id="macroprocessGrid">
+      <!-- Macroprocessos serão renderizados aqui -->
+    </div>
+
+    <div class="flow-container" id="flowView" style="display: none;">
+      <div class="flow-header redesigned">
+        <div class="flow-header-title">
+          <h2 id="flowTitle">Fluxo do Macroprocesso</h2>
+        </div>
+        <div class="flow-actions">
+          <button class="btn btn-secondary" id="backBtn">← Voltar</button>
+          <button class="btn btn-secondary" id="exportCsvBtn">📊 Exportar CSV</button>
+          <button class="btn btn-success" id="addStepBtn">➕ Adicionar Etapa</button>
+        </div>
+      </div>
+
+      <div class="steps-legend" id="stepsLegend">
+        <span class="legend-item"><span class="legend-color legend-execution"></span> Execução</span>
+        <span class="legend-item"><span class="legend-color legend-conditional"></span> Condicional</span>
+        <span class="legend-item"><span class="legend-color legend-approval"></span> Aprovação</span>
+        <span class="legend-item"><span class="legend-color legend-monitoring"></span> Acompanhamento</span>
+        <span class="legend-item"><span class="legend-color legend-risk"></span> Risco</span>
+      </div>
+
+      <div class="steps-container" id="stepsContainer">
+        <!-- Etapas do fluxo serão renderizadas aqui -->
+      </div>
+
+      <div class="share-section" id="shareSection" style="display: none;">
+        <h3>Compartilhar Fluxo</h3>
+        <div class="share-link">
+          <input type="text" id="shareLink" readonly>
+          <button class="btn btn-primary" id="copyLinkBtn">Copiar Link</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Macroprocesso -->
+  <div class="modal" id="macroprocessModal">
+    <div class="modal-content">
+      <h3 id="macroprocessModalTitle">➕ Novo Macroprocesso</h3>
+      <form id="macroprocessForm">
+        <div class="form-group">
+          <label>Nome do Macroprocesso</label>
+          <input type="text" class="form-control" name="macroprocessName" required>
+          <div class="error-message" id="macroprocessNameError">Por favor, insira um nome para o macroprocesso</div>
+        </div>
+        <div class="form-group">
+          <label>Descrição</label>
+          <textarea class="form-control" name="macroprocessDescription" rows="3"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Cor do Bloco</label>
+          <div class="color-picker">
+            <div class="color-option active" style="background: #818cf8;" data-color="#818cf8"></div>
+            <div class="color-option" style="background: #6366f1;" data-color="#6366f1"></div>
+            <div class="color-option" style="background: #a5b4fc;" data-color="#a5b4fc"></div>
+            <div class="color-option" style="background: #60a5fa;" data-color="#60a5fa"></div>
+            <div class="color-option" style="background: #38bdf8;" data-color="#38bdf8"></div>
+            <div class="color-option" style="background: #06b6d4;" data-color="#06b6d4"></div>
+            <div class="color-option" style="background: #5eead4;" data-color="#5eead4"></div>
+            <div class="color-option" style="background: #a7f3d0;" data-color="#a7f3d0"></div>
+            <div class="color-option" style="background: #bbf7d0;" data-color="#bbf7d0"></div>
+            <div class="color-option" style="background: #f1f5f9;" data-color="#f1f5f9"></div>
+            <div class="color-option" style="background: #cbd5e1;" data-color="#cbd5e1"></div>
+            <div class="color-option" style="background: #fca5a5;" data-color="#fca5a5"></div>
+            <div class="color-option" style="background: #fcd34d;" data-color="#fcd34d"></div>
+            <div class="color-option" style="background: #fde68a;" data-color="#fde68a"></div>
+            <div class="color-option" style="background: #e0e7ff;" data-color="#e0e7ff"></div>
+            <div class="color-option" style="background: #fbcfe8;" data-color="#fbcfe8"></div>
+            <div class="color-option" style="background: #f9a8d4;" data-color="#f9a8d4"></div>
+            <div class="color-option" style="background: #f472b6;" data-color="#f472b6"></div>
+            <div class="color-option" style="background: #e0e7ef;" data-color="#e0e7ef"></div>
+            <div class="color-option" style="background: #f3e8ff;" data-color="#f3e8ff"></div>
+          </div>
+          <input type="hidden" name="color" id="selectedColor" value="#3b82f6">
+        </div>
+        <div style="display: flex; gap: 10px; justify-content: flex-end;">
+          <button type="button" class="btn btn-secondary" id="cancelMacroprocessBtn">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="macroprocessSubmitBtn">Criar Macroprocesso</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de Etapa -->
+  <div class="modal" id="stepModal">
+    <div class="modal-content">
+      <h3 id="stepModalTitle">Nova Etapa</h3>
+      <form id="stepForm">
+        <input type="hidden" name="stepIndex" id="stepIndex" value="-1">
+        <div class="form-group">
+          <label>Nome da Etapa</label>
+          <input type="text" class="form-control" name="stepName" required>
+          <div class="error-message" id="stepNameError">Por favor, insira um nome para a etapa</div>
+        </div>
+        
+        <div class="form-group">
+          <label>Posição da Etapa</label>
+          <select class="form-control" name="stepPosition" id="stepPositionSelect"></select>
+        </div>
+
+        <div class="form-group">
+          <label>Responsável (use vírgulas para múltiplos)</label>
+          <input type="text" class="form-control" name="responsible" placeholder="Ex: João Silva, Maria Santos, Pedro Costa">
+          <div class="form-hint">Digite os nomes separados por vírgula para criar tags</div>
+        </div>
+        <div class="form-group">
+          <label>Setor</label>
+          <input type="text" class="form-control" name="sector">
+        </div>
+        <div class="form-group">
+          <label>Descrição</label>
+          <textarea class="form-control" name="description" rows="3"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Tipo de Etapa</label>
+          <select class="form-control" name="stepType">
+            <option value="execution">🎯 Execução</option>
+            <option value="conditional">🔀 Condicional</option>
+            <option value="approval">✅ Aprovação</option>
+            <option value="monitoring">📊 Acompanhamento</option>
+          </select>
+        </div>
+        <div class="form-group" id="conditionalFields" style="display: none;">
+          <label>Nome da Condicional</label>
+          <input type="text" class="form-control" name="conditionalName" maxlength="40" placeholder="Ex: Aprovação, Validação, etc.">
+          <label style="margin-top: 10px;">Se "Sim", ir para:</label>
+          <select class="form-control" name="yesTarget" id="yesTargetSelect">
+            <option value="next">Próxima etapa</option>
+          </select>
+          <label style="margin-top: 10px;">Se "Não", mensagem:</label>
+          <input type="text" class="form-control" name="noMessage" maxlength="80" placeholder="Ex: Processo encerrado, ou mensagem personalizada">
+        </div>
+        <div class="form-group">
+          <label>
+            <input type="checkbox" name="hasRisk"> ⚠️ Esta etapa possui riscos?
+          </label>
+        </div>
+        <div class="form-group" id="riskFields" style="display: none;">
+          <label>Descrição do Risco</label>
+          <textarea class="form-control" name="riskDescription" rows="2" placeholder="Descreva os riscos associados..."></textarea>
+          <label style="margin-top: 10px;">Descrição das Medidas de Controle</label>
+          <textarea class="form-control" name="riskControl" rows="2" placeholder="Descreva as medidas de controle..."></textarea>
+        </div>
+        <div style="display: flex; gap: 10px; justify-content: flex-end;">
+          <button type="button" class="btn btn-secondary" id="cancelStepBtn">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="stepSubmitBtn">Salvar Etapa</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de Relatórios -->
+  <div class="modal" id="reportsModal">
+    <div class="modal-content">
+      <h3>📊 Relatório de Atividades por Responsável</h3>
+      
+      <div class="form-group">
+        <label>Empresa</label>
+        <select class="form-control" id="reportCompanySelect">
+          <option value="obraprime">Obra Prima</option>
+          <option value="qualis">Qualis</option>
+        </select>
+      </div>
+      
+      <div class="form-group">
+        <label>Filtrar por Responsável</label>
+        <div class="tags-input-container">
+          <div class="tags-display" id="tagsDisplay">
+            <!-- Tags serão renderizadas aqui -->
+          </div>
+          <input type="text" class="form-control tags-input" id="responsibleInput" placeholder="">
+          <div class="tags-suggestions" id="tagsSuggestions"></div>
+        </div>
+        <div class="form-hint">Digite os nomes e pressione vírgula ou Enter para adicionar tags</div>
+      </div>
+
+      <div class="available-tags" id="availableTags">
+        <label>Responsáveis disponíveis:</label>
+        <div class="tags-list" id="tagsList">
+          <!-- Tags disponíveis serão renderizadas aqui -->
+        </div>
+      </div>
+      
+      <div class="report-info" id="reportInfo" style="display: none; margin: 15px 0; padding: 15px; background: var(--secondary-color); border-radius: var(--border-radius-md); border-left: 4px solid var(--primary-color);">
+        <strong>📋 Resumo do Relatório:</strong> 
+        <div id="reportSummary" style="margin-top: 8px; font-size: 0.9rem; color: var(--text-color);"></div>
+      </div>
+      
+      <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+        <button type="button" class="btn btn-secondary" id="cancelReportBtn">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="generateReportBtn">📥 Gerar Relatório CSV</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Gráficos -->
+  <div class="modal" id="chartsModal">
+    <div class="modal-content" style="max-width: 900px;">
+      <h3>📈 Gráfico de Distribuição por Responsável</h3>
+      
+      <div class="form-group">
+        <label>Empresa</label>
+        <select class="form-control" id="chartCompanySelect">
+          <option value="obraprime">Obra Prima</option>
+          <option value="qualis">Qualis</option>
+        </select>
+      </div>
+      
+      <div class="form-group">
+        <label>Selecione o Responsável</label>
+        <select class="form-control" id="chartResponsibleSelect">
+          <option value="">Carregando...</option>
+        </select>
+      </div>
+
+      <div class="chart-container">
+        <div class="chart-wrapper">
+          <canvas id="distributionChart" width="400" height="300"></canvas>
+          <!-- A legenda será inserida aqui via JavaScript -->
+        </div>
+      </div>
+
+      <div class="chart-info" id="chartInfo" style="display: none; margin: 20px 0; padding: 20px; background: var(--secondary-color); border-radius: var(--border-radius-md); text-align: center;">
+        <strong style="color: var(--primary-color); font-size: 1.1rem;">📊 Estatísticas</strong> 
+        <div id="chartSummary" style="margin-top: 12px; font-size: 1rem; color: var(--text-color);"></div>
+      </div>
+      
+      <div style="display: flex; gap: 10px; justify-content: center; margin-top: 25px;">
+        <button type="button" class="btn btn-secondary" id="cancelChartBtn">Fechar</button>
+        <button type="button" class="btn btn-primary" id="exportChartBtn">📥 Exportar PNG</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Scripts -->
+  <script type="module" src="firebaseConfig.js"></script>
+  <script type="module" src="firebase.js"></script>
+  <script type="module" src="script.js"></script>
+</body>
+</html>
